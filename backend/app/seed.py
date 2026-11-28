@@ -1,4 +1,4 @@
-"""示例数据：18个模块互相关联的真实勘察项目数据。
+"""示例数据：19个模块互相关联的真实勘察项目数据。
 
 数据流链路：
   project_register → borehole_record → stratum_layer → soil_sample
@@ -7,7 +7,7 @@
 
 横向关联：
   groundwater_obs / in_situ_test / rock_sample / drilling_log → borehole_record
-  survey_point / profile_section → project_register
+  survey_point / profile_section / survey_delivery → project_register
   seismic_survey → project_register
   parameter_stat → lab_test
   equipment_calib → lab_test + in_situ_test
@@ -47,6 +47,34 @@ INS_B1 = "WS-B1-01"
 # 地震测线
 SEIS_L1 = "WT-L01"
 SEIS_L2 = "WT-L02"
+
+# 剖面 PM-A-N 成图端点（批次 CT-PM-A-N-001，按 CP-A1 高程 12.50m 成图）
+PLOT_PM_A_N_001_BODY: dict[str, Any] = {
+    "剖面编号": "PM-A-N", "所属项目": PROJ_A,
+    "剖面起点": BORE_A1, "剖面终点": BORE_A2,
+    "水平比例尺": "1:500", "垂直比例尺": "1:200", "编绘人": "张工",
+}
+PLOT_PM_A_N_001_ENDPOINTS: list[dict[str, Any]] = [
+    {"测点编号": "CP-A1", "对应部位": "剖面起点",
+     "坐标X(m)": "512345.678", "坐标Y(m)": "3456789.012", "高程(m)": "12.50"},
+    {"测点编号": "CP-A2", "对应部位": "剖面终点",
+     "坐标X(m)": "512380.200", "坐标Y(m)": "3456800.500", "高程(m)": "11.80"},
+]
+
+# 成图记录：每次成图是一个不可改批次，交付包的剖面正文和端点清单必须出自同一批次
+SEED_PROFILE_PLOTTINGS: list[dict[str, Any]] = [
+    {
+        "批次号": "CT-PM-A-N-001",
+        "剖面编号": "PM-A-N",
+        "所属项目": PROJ_A,
+        "剖面正文": dict(PLOT_PM_A_N_001_BODY),
+        "端点清单": [dict(ep) for ep in PLOT_PM_A_N_001_ENDPOINTS],
+        "成图依据": "初次成图：按CP-A1高程12.50m入图",
+        "核验人": "刘测绘",
+        "成图时间": "2026-09-20T10:00",
+        "状态": "有效",
+    },
+]
 
 SEED_ROWS: dict[str, list[dict[str, Any]]] = {
     "project_register": [
@@ -383,6 +411,13 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
             "高程(m)": "", "测点类型": "钻孔定位点",
             "布设人": "", "备注说明": "场地未清表，待具备条件后布设"
         },
+        {
+            "id": 5, "status": "已布设", "pending": True, "abnormal": False,
+            "测点编号": "CP-A3", "所属项目": PROJ_A,
+            "坐标X(m)": "512400.000", "坐标Y(m)": "3456820.000",
+            "高程(m)": "12.10", "测点类型": "加密测点",
+            "布设人": "刘测绘", "备注说明": "场地加密点，未用于剖面成图"
+        },
     ],
     "profile_section": [
         {
@@ -560,6 +595,24 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
             "数据量(MB)": "64", "归档日期": "",
             "保管期限(年)": "20", "归档人": "",
             "归档状态": "", "备注说明": f"包括{LAB_A1_1}等室内试验原始数据"
+        },
+    ],
+    "survey_delivery": [
+        {
+            "id": 1, "status": "已签收", "pending": False, "abnormal": False,
+            "交付编号": "JH-PROJ-0001-PM-A-N-001",
+            "所属项目": PROJ_A, "剖面编号": "PM-A-N",
+            "成图批次": "CT-PM-A-N-001",
+            "剖面起点": BORE_A1, "剖面终点": BORE_A2,
+            "起点高程(m)": "12.50", "终点高程(m)": "11.80",
+            "接收人": "刘测绘",
+            "备注说明": "按CP-A1高程12.50m成图批次制备，现场已领用",
+            "剖面正文": {"成图批次": "CT-PM-A-N-001", **PLOT_PM_A_N_001_BODY},
+            "端点清单": [
+                {"成图批次": "CT-PM-A-N-001", **ep}
+                for ep in PLOT_PM_A_N_001_ENDPOINTS
+            ],
+            "签收时间": "2026-09-21T09:30",
         },
     ],
 }

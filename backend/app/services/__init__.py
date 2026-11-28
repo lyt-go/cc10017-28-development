@@ -13,6 +13,7 @@ from app.services.groundwater_obs import GroundwaterObsService
 from app.services.drilling_log import DrillingLogService
 from app.services.survey_point import SurveyPointService
 from app.services.profile_section import ProfileSectionService
+from app.services.survey_delivery import SurveyDeliveryService
 from app.services.bearing_capacity import BearingCapacityService
 from app.services.seismic_survey import SeismicSurveyService
 from app.services.parameter_stat import ParameterStatService
@@ -33,6 +34,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "drilling_log": DrillingLogService(),
     "survey_point": SurveyPointService(),
     "profile_section": ProfileSectionService(),
+    "survey_delivery": SurveyDeliveryService(),
     "bearing_capacity": BearingCapacityService(),
     "seismic_survey": SeismicSurveyService(),
     "parameter_stat": ParameterStatService(),

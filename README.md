@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              19个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -61,6 +61,7 @@ npm run dev
 | 钻探日志 | `drilling_log` | 钻探记录 | 钻孔编号、钻进回次、进尺深度 |
 | 测绘布点 | `survey_point` | 测点档案 | 测点编号、所属项目、坐标X |
 | 剖面图编绘 | `profile_section` | 剖面资料 | 剖面编号、所属项目、剖面起点 |
+| 测绘交付包 | `survey_delivery` | 测绘交付包 | 交付编号、剖面编号、成图批次 |
 | 承载力分析 | `bearing_capacity` | 分析结果 | 分析对象、持力层深度、承载力特征值 |
 | 物探测试 | `seismic_survey` | 物探数据 | 测线编号、测试方法、测线长度 |
 | 参数统计 | `parameter_stat` | 统计成果 | 统计范围、参数名称、样本数量 |
@@ -74,3 +75,22 @@ npm run dev
 - 全部模块共享前端工作台和一套资源路由。各模块的业务规则位于 `backend/app/services/`。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 测绘交付包
+
+测绘交付包把实际入图的起终点坐标和高程连同剖面交给接收方，供现场放样核对。
+除通用资源接口外，该模块提供专用端点：
+
+- `GET /api/survey_delivery/plottings?剖面编号=` 查看成图记录（每次成图一个批次，批次内容不可改）。
+- `POST /api/survey_delivery/plottings` 登记成图：首次成图选定同项目端点；
+  补测高程经核验人核验后整图重出新批次，不能只替换一端。
+- `POST /api/survey_delivery/prepare` 制备交付包（幂等）：同剖面同批次重复制备
+  返回原交付编号和已确认端点范围；已有更新批次时不能按旧批次新制备。
+- `GET /api/survey_delivery/{id}/sheet` 下载成图资料 CSV：剖面正文和端点清单
+  出自同一次成图，未选点不随包输出。
+
+交付包按 制备中 → 待交接 → 已签收 流转，提交交接和签收回执前都会校验
+剖面正文与端点清单出自同一次成图；签收回执幂等，交接中断重试不改动
+交付编号、端点范围和签收时间。签收后测绘人员在测点档案上执行 复测坐标
+办理放样核验，需返场的测点用 标记返场 留给下一班；两个动作只关联已签收
+交付包采用的端点，未采用点保持原状态。

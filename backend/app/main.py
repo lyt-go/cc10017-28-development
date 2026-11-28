@@ -45,7 +45,7 @@ def get_cross_module_chain(
 
 @app.get("/api/cross-module/summary")
 def get_cross_module_summary() -> dict[str, object]:
-    """跨模块摘要：展示全部18个模块的数据完整性统计。"""
+    """跨模块摘要：展示全部19个模块的数据完整性统计。"""
     return cross_module_summary()
 
 
